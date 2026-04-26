@@ -22,24 +22,11 @@ export default function App() {
       setRoom(updatedRoom);
     });
 
-    socket.on('meetingEnded', (ejectedId: string | null) => {
-      if (room) {
-        const ejectedPlayer = ejectedId ? room.players[ejectedId] : null;
-        let text = "لم يتم استبعاد أحد (تعادل)";
-        if (ejectedPlayer) {
-          text = `تم استبعاد ${ejectedPlayer.name}... `;
-          text += ejectedPlayer.role === 'impostor' ? 'كان هو المنتحل.' : 'لم يكن هو المنتحل.';
-        }
-        setGameMessage({ text, color: 'text-white' });
-        setTimeout(() => setGameMessage(null), 4000);
-      }
-    });
-
     socket.on('gameStarted', (newRole: PlayerRole) => {
       setRole(newRole);
       setGameMessage({ 
-        text: newRole === 'impostor' ? 'أنت المنتحل (Impostor)!' : 'أنت عضو طاقم (Crewmate)', 
-        color: newRole === 'impostor' ? 'text-red-500' : 'text-blue-400' 
+        text: 'ساحة المعركة بدأت! البقاء للأقوى', 
+        color: 'text-red-500' 
       });
       setTimeout(() => setGameMessage(null), 3000);
     });
@@ -101,9 +88,9 @@ export default function App() {
         <div className="flex gap-6 items-center bg-slate-900/50 px-6 py-2 rounded-full border border-slate-700/50 text-[10px] font-mono backdrop-blur-md">
           <span className="flex items-center gap-2 font-black uppercase"><div className="w-2 h-2 rounded-full bg-lime-500 animate-pulse"></div> النظام متصل</span>
           <span className="text-slate-500">|</span>
-          <span className="font-black">مستوى الأكسجين: 98%</span>
-          <span className="text-slate-500">|</span>
-          <span className="text-red-500 font-bold font-black">التهديد: {role === 'impostor' ? 'حرج' : 'منخفض'}</span>
+          <span className="font-black text-red-400">تحذير: المنطقة تتقلص</span>
+           <span className="text-slate-500">|</span>
+          <span className="text-red-500 font-bold font-black">التهديد: مرتفع</span>
         </div>
       </header>
 
@@ -119,17 +106,17 @@ export default function App() {
           
           {/* UI Overlays */}
           <div className="absolute top-24 left-6 z-10 flex flex-col gap-2">
-            <div className="bento-card bg-slate-900/40 p-4 border-slate-700/30">
-              <h3 className="text-[10px] uppercase text-slate-500 font-black tracking-widest mb-2">SQUAD OBJECTIVES</h3>
+            <div className="bento-card bg-slate-900/40 p-4 border-slate-700/30 text-right">
+              <h3 className="text-[10px] uppercase text-slate-500 font-black tracking-widest mb-2">حالة المعركة</h3>
               <div className="flex items-center gap-3">
                 <div className="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden">
                   <motion.div 
-                    initial={{ width: 0 }}
-                    animate={{ width: `${(currentPlayer?.completedTasks || 0) / (currentPlayer?.taskCount || 1) * 100}%` }}
-                    className="h-full bg-cyan-500 shadow-[0_0_10px_rgba(34,211,238,0.5)]"
+                    initial={{ width: "100%" }}
+                    animate={{ width: `${(Object.values(room.players).filter(p => p.isAlive).length / Object.values(room.players).length) * 100}%` }}
+                    className="h-full bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.5)]"
                   />
                 </div>
-                <span className="text-[10px] font-mono text-cyan-400 font-bold">{currentPlayer?.completedTasks}/{currentPlayer?.taskCount}</span>
+                <span className="text-[10px] font-mono text-red-500 font-bold">الناجون: {Object.values(room.players).filter(p => p.isAlive).length}</span>
               </div>
             </div>
           </div>
@@ -137,45 +124,18 @@ export default function App() {
           <div className="absolute bottom-6 right-6 z-10 flex gap-4">
              {currentPlayer?.isAlive && room.state === 'playing' && (
                <>
-                 {currentPlayer.role === 'crewmate' && (
-                    <button 
-                        onClick={() => setShowTask(true)}
-                        className="w-20 h-20 bg-slate-800/80 backdrop-blur-md border border-slate-600 rounded-2xl shadow-xl flex items-center justify-center hover:bg-slate-700 transition-all active:scale-90 group"
-                    >
-                        <CheckCircle2 size={32} className="text-cyan-400" />
-                        <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-black/80 px-2 py-1 rounded text-[10px] font-bold uppercase opacity-0 group-hover:opacity-100 transition-opacity">Task</span>
-                    </button>
-                 )}
-                 {role === 'impostor' && (
-                   <button 
-                    onClick={() => {
-                        const nearestVictim = Object.values(room.players).find(p => 
-                            p.id !== socket.id && p.isAlive && p.role === 'crewmate' && 
-                            Math.hypot(p.x - currentPlayer.x, p.y - currentPlayer.y) < 100
-                        );
-                        if (nearestVictim) socket.emit('kill', nearestVictim.id);
-                    }}
-                    className="w-20 h-20 bg-red-600 rounded-2xl shadow-[0_0_30px_rgba(220,38,38,0.3)] flex items-center justify-center hover:bg-red-500 transition-all active:scale-90 group border-2 border-red-400/20"
-                   >
-                     <Skull size={32} />
-                     <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-black/80 px-2 py-1 rounded text-[10px] font-bold uppercase opacity-0 group-hover:opacity-100 transition-opacity">Eliminate</span>
-                   </button>
-                 )}
                  <button 
-                    onClick={() => {
-                        const deadPlayer = Object.values(room.players).find(p => 
-                            !p.isAlive && Math.hypot(p.x - currentPlayer.x, p.y - currentPlayer.y) < 120
-                        );
-                        if (deadPlayer) socket.emit('reportBody', deadPlayer.id);
-                        else {
-                            const isAtStart = Math.hypot(currentPlayer.x - 1000, currentPlayer.y - 750) < 150;
-                            if (isAtStart) socket.emit('callEmergency');
-                        }
-                    }}
-                    className="w-20 h-20 bg-white text-black rounded-2xl shadow-xl flex items-center justify-center hover:bg-slate-200 transition-all active:scale-95 group border-2 border-slate-300"
+                  onClick={() => {
+                      const nearestVictim = Object.values(room.players).find(p => 
+                          p.id !== socket.id && p.isAlive && 
+                          Math.hypot(p.x - currentPlayer.x, p.y - currentPlayer.y) < 100
+                      );
+                      if (nearestVictim) socket.emit('kill', nearestVictim.id);
+                  }}
+                  className="w-24 h-24 bg-red-600 rounded-3xl shadow-[0_0_40px_rgba(220,38,38,0.4)] flex flex-col items-center justify-center hover:bg-red-500 transition-all active:scale-90 group border-4 border-red-400/30 animate-pulse"
                  >
-                    <ShieldAlert size={32} />
-                    <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-black/80 px-2 py-1 rounded text-[10px] font-bold uppercase opacity-0 group-hover:opacity-100 transition-opacity">Report</span>
+                   <Skull size={40} />
+                   <span className="text-[10px] font-black uppercase mt-1">هجوم</span>
                  </button>
                </>
              )}
@@ -232,18 +192,18 @@ function WaitingLobby({ room, userId }: { room: GameRoom, userId: string }) {
         className="w-full max-w-5xl bento-card p-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-slate-900/40 via-slate-900 to-slate-950 flex flex-col gap-10"
       >
         <div className="flex justify-between items-end">
-          <div>
-            <div className="bg-blue-600/20 text-blue-400 border border-blue-500/30 px-3 py-1 rounded text-[10px] font-bold uppercase tracking-widest inline-block mb-4">LOBBY TERMINAL</div>
-            <h1 className="text-5xl font-black italic tracking-tighter uppercase">Squad Assembly</h1>
-            <p className="text-slate-500 font-mono text-sm mt-1 flex items-center gap-2">
-              SECTOR ID: <span className="text-cyan-400">{room.id}</span>
+          <div className="text-right">
+            <div className="bg-blue-600/20 text-blue-400 border border-blue-500/30 px-3 py-1 rounded text-[10px] font-bold uppercase tracking-widest inline-block mb-4">محطة الانتظار</div>
+            <h1 className="text-5xl font-black italic tracking-tighter uppercase">تجميع الفريق</h1>
+            <p className="text-slate-500 font-mono text-sm mt-1 flex items-center justify-end gap-2">
               <button 
                 onClick={handleShare}
-                className="ml-2 p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors group relative"
+                className="mr-2 p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors group relative"
               >
                 <Share size={14} className={shareFeedback ? 'text-lime-500' : 'text-slate-400'} />
                 {shareFeedback && <span className="absolute -top-8 left-1/2 -translate-x-1/2 text-[8px] bg-lime-500 text-black px-2 py-0.5 rounded font-black uppercase">Copied!</span>}
               </button>
+              معرف القطاع: <span className="text-cyan-400">{room.id}</span>
             </p>
           </div>
           <div className="flex items-center gap-4 bg-slate-800/40 px-6 py-3 rounded-2xl border border-slate-700/50">
@@ -267,13 +227,13 @@ function WaitingLobby({ room, userId }: { room: GameRoom, userId: string }) {
               </div>
               <div className="text-center">
                 <span className="font-bold text-sm block truncate w-32">{p.name}</span>
-                {p.id === userId && <span className="text-[8px] font-black tracking-widest text-blue-400 uppercase">Your Signal</span>}
-                {p.isBot && <span className="text-[8px] font-black tracking-widest text-slate-500 uppercase italic">AI: {p.botDifficulty}</span>}
+                {p.id === userId && <span className="text-[8px] font-black tracking-widest text-blue-400 uppercase">إشارتك</span>}
+                {p.isBot && <span className="text-[8px] font-black tracking-widest text-slate-500 uppercase italic">ذكاء: {p.botDifficulty}</span>}
               </div>
               {p.isReady ? (
-                <div className="bg-lime-500/20 text-lime-400 px-2 py-1 rounded-[4px] text-[8px] font-black uppercase tracking-widest border border-lime-500/20">READY</div>
+                <div className="bg-lime-500/20 text-lime-400 px-2 py-1 rounded-[4px] text-[8px] font-black uppercase tracking-widest border border-lime-500/20">جاهز</div>
               ) : (
-                <div className="bg-slate-800 text-slate-500 px-2 py-1 rounded-[4px] text-[8px] font-black uppercase tracking-widest border border-slate-700/50">PENDING</div>
+                <div className="bg-slate-800 text-slate-500 px-2 py-1 rounded-[4px] text-[8px] font-black uppercase tracking-widest border border-slate-700/50">انتظار</div>
               )}
             </motion.div>
           ))}
@@ -287,7 +247,7 @@ function WaitingLobby({ room, userId }: { room: GameRoom, userId: string }) {
                    <div className="w-12 h-12 rounded-full border-2 border-slate-800 flex items-center justify-center group-hover:border-white transition-colors">
                       <Bot size={24} className="text-slate-700 group-hover:text-white transition-colors" />
                    </div>
-                   <span className="text-[10px] uppercase font-black tracking-widest text-slate-700 group-hover:text-white mt-4">Add AI Bot</span>
+                   <span className="text-[10px] uppercase font-black tracking-widest text-slate-700 group-hover:text-white mt-4">إضافة ذكاء اصطناعي</span>
                 </button>
                 <AnimatePresence>
                     {showBotMenu && (
@@ -323,12 +283,12 @@ function WaitingLobby({ room, userId }: { room: GameRoom, userId: string }) {
                 : 'bg-white text-black hover:bg-blue-600 hover:text-white'
             }`}
           >
-            {me?.isReady ? 'Abort Readiness' : 'Initiate Ready'}
+            {me?.isReady ? 'إلغاء الاستعداد' : 'تأكيد الاستعداد'}
           </button>
           
           {players.length < 2 && (
             <div className="flex items-center gap-2 text-[10px] text-slate-500 font-bold uppercase tracking-widest">
-               <Info size={12} /> Minimum 2 signals required for deployment
+               <Info size={12} /> مطلوب إشارتين على الأقل للبدء
             </div>
           ) }
         </div>

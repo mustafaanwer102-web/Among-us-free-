@@ -37,12 +37,12 @@ export default function Meeting({ room, userId }: MeetingProps) {
     >
       <div className="w-full max-w-5xl pt-24 pb-12">
         <div className="flex flex-col items-center mb-10">
-          <div className="bg-red-600/20 text-red-500 border border-red-500/30 px-3 py-1 rounded text-[10px] font-bold uppercase tracking-widest inline-block mb-4">CRITICAL ALERT</div>
+          <div className="bg-red-600/20 text-red-500 border border-red-500/30 px-3 py-1 rounded text-[10px] font-bold uppercase tracking-widest inline-block mb-4">تنبيه حرج</div>
           <div className="p-5 bg-red-600 rounded-2xl mb-4 shadow-[0_0_40px_rgba(220,38,38,0.3)] animate-pulse border-2 border-red-400/20">
             <Megaphone size={40} className="text-white" />
           </div>
           <h1 className="text-5xl font-black italic uppercase tracking-tighter text-white">Emergency Meeting</h1>
-          <p className="text-slate-500 mt-2 font-mono uppercase text-xs tracking-widest">Identify the threat among us</p>
+          <p className="text-slate-500 mt-2 font-mono uppercase text-xs tracking-widest">حدد التهديد بيننا</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -64,11 +64,11 @@ export default function Meeting({ room, userId }: MeetingProps) {
               <div className="flex-1">
                 <div className="flex items-center gap-2">
                     <span className="font-bold text-lg">{p.name}</span>
-                    {p.id === userId && <span className="text-[8px] font-black tracking-widest text-cyan-400 uppercase bg-cyan-500/10 px-2 py-0.5 rounded">You</span>}
+                    {p.id === userId && <span className="text-[8px] font-black tracking-widest text-cyan-400 uppercase bg-cyan-500/10 px-2 py-0.5 rounded">أنت</span>}
                 </div>
                 {votes[p.id] && (
                   <div className="flex items-center gap-1 text-lime-500 text-[10px] font-black uppercase mt-1 tracking-widest">
-                    <Check size={12} /> Signal Lock
+                    <Check size={12} /> تصويت مؤكد
                   </div>
                 )}
               </div>
@@ -80,7 +80,7 @@ export default function Meeting({ room, userId }: MeetingProps) {
               )}
               {p.isAlive && votedFor === null && me?.isAlive && p.id !== userId && (
                  <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                    <div className="bg-white text-black px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest">Lock Vote</div>
+                    <div className="bg-white text-black px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest">تصويت</div>
                  </div>
               )}
             </motion.div>
@@ -95,7 +95,7 @@ export default function Meeting({ room, userId }: MeetingProps) {
               votedFor === 'skip' ? 'bg-slate-700 border-2 border-slate-500 text-white' : 'bg-slate-800/80 border border-slate-700 hover:bg-slate-700 text-slate-400'
             } disabled:opacity-30`}
           >
-            <Ban size={18} /> Skip Consensus
+            <Ban size={18} /> تخطي التصويت
           </button>
 
           <div className="flex flex-col items-center gap-3">
@@ -110,7 +110,7 @@ export default function Meeting({ room, userId }: MeetingProps) {
                  />
               ))}
              </div>
-             <p className="text-slate-500 text-[10px] uppercase font-black tracking-[0.25em]">{Object.keys(votes).length} OF {players.filter(p => p.isAlive).length} SIGNALS LOCKED</p>
+             <p className="text-slate-500 text-[10px] uppercase font-black tracking-[0.25em]">{Object.keys(votes).length} من {players.filter(p => p.isAlive).length} أصوات مؤكدة</p>
           </div>
         </div>
       </div>

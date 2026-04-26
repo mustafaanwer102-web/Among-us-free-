@@ -1,5 +1,5 @@
-export type PlayerRole = 'crewmate' | 'impostor';
-export type GameState = 'lobby' | 'playing' | 'meeting' | 'gameover';
+export type PlayerRole = 'combatant';
+export type GameState = 'lobby' | 'playing' | 'gameover';
 
 export interface Point {
   x: number;
@@ -16,8 +16,7 @@ export interface Player {
   color: string;
   isReady: boolean;
   currentRoomId?: string;
-  taskCount: number;
-  completedTasks: number;
+  health: number;
   isBot?: boolean;
   botDifficulty?: 'easy' | 'normal' | 'hard';
 }
@@ -26,8 +25,10 @@ export interface GameRoom {
   id: string;
   players: Record<string, Player>;
   state: GameState;
-  winner?: PlayerRole;
-  meetingPlayerId?: string; // Who reported the body
+  winner?: string; // Winner ID or 'bots'/'players'
+  zoneRadius: number;
+  zoneCenterX: number;
+  zoneCenterY: number;
 }
 
 export interface ServerToClientEvents {

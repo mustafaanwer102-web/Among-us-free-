@@ -48,8 +48,8 @@ export default function TaskOverlay({ onClose, onComplete }: TaskOverlayProps) {
 
         <div className="mb-10">
             <div className="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 px-3 py-1 rounded text-[10px] font-bold uppercase tracking-widest inline-block mb-2">MAINTENANCE.EXE</div>
-            <h2 className="text-3xl font-black italic uppercase tracking-tighter">Engine Calibration</h2>
-            <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mt-1">Hold trigger to initialize reactor</p>
+            <h2 className="text-3xl font-black italic uppercase tracking-tighter">معايرة المحرك</h2>
+            <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mt-1">بدء تسلسل المفاعل الأساسي</p>
         </div>
 
         <div className="flex flex-col items-center gap-12">
@@ -91,7 +91,7 @@ export default function TaskOverlay({ onClose, onComplete }: TaskOverlayProps) {
 
           <div className="w-full space-y-3">
              <div className="flex justify-between text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 italic">
-                <span>Engage Sequence...</span>
+                <span>تنشيط المتوالية...</span>
                 <span className="text-cyan-400">{Math.floor(progress)}%</span>
              </div>
              <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-800">

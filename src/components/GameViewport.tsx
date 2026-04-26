@@ -14,6 +14,7 @@ const MAP_WIDTH = 2000;
 const MAP_HEIGHT = 1500;
 const ROOMS = [
   { name: 'القاعة الكبرى', x: 800, y: 600, w: 400, h: 300, color: '#1a1a1a' },
+  { name: 'الساحة المركزية', x: 850, y: 950, w: 300, h: 300, color: '#1a1a1a' },
   { name: 'المحركات', x: 200, y: 300, w: 300, h: 400, color: '#1a1a1a' },
   { name: 'الملاحة', x: 1400, y: 400, w: 300, h: 300, color: '#1a1a1a' },
   { name: 'المختبر', x: 900, y: 150, w: 300, h: 250, color: '#1a1a1a' },
@@ -57,20 +58,11 @@ export default function GameViewport({ room, userId, onTaskTrigger }: GameViewpo
           socket.emit('move', nextX, nextY);
           lastEmitRef.current = Date.now();
         }
-
-        // Check for tasks
-        const nearestTask = TASKS.find(t => Math.hypot(t.x - nextX, t.y - nextY) < 60);
-        if (nearestTask && me.role === 'crewmate') {
-            // Option to trigger task could be here, but using a button in App.tsx or space
-            if (e.key === 'e' || e.key === ' ') {
-                onTaskTrigger();
-            }
-        }
         
-        // Kill check for impostor
-        if (me.role === 'impostor' && (e.key === 'q' || e.key === 'f')) {
+        // Attack check for everyone
+        if (e.key === 'q' || e.key === 'f') {
             const nearestVictim = Object.values(room.players).find(p => 
-                p.id !== userId && p.isAlive && p.role === 'crewmate' && Math.hypot(p.x - nextX, p.y - nextY) < 100
+                p.id !== userId && p.isAlive && Math.hypot(p.x - nextX, p.y - nextY) < 100
             );
             if (nearestVictim) socket.emit('kill', nearestVictim.id);
         }
@@ -114,21 +106,29 @@ export default function GameViewport({ room, userId, onTaskTrigger }: GameViewpo
               width={roomDef.w} 
               height={roomDef.h} 
               fill={roomDef.color} 
-              stroke="#ffffff20" 
-              strokeWidth={2}
+              stroke="#ffffff10" 
+              strokeWidth={1}
               cornerRadius={20}
-            />
-            <Text 
-              x={roomDef.x} 
-              y={roomDef.y - 30} 
-              text={roomDef.name} 
-              fill="#ffffff40" 
-              fontSize={18} 
-              fontStyle="bold" 
-              fontFamily="sans-serif"
             />
           </Group>
         ))}
+
+        {/* Battle Royale Zone */}
+        <Circle 
+          x={room.zoneCenterX} 
+          y={room.zoneCenterY} 
+          radius={room.zoneRadius} 
+          stroke="#ef4444" 
+          strokeWidth={5} 
+          dash={[15, 15]}
+        />
+        <Circle 
+          x={room.zoneCenterX} 
+          y={room.zoneCenterY} 
+          radius={room.zoneRadius + 2000} 
+          stroke="#ef444420" 
+          strokeWidth={4000} 
+        />
 
         {/* Task Stations */}
         {TASKS.map(task => (
@@ -181,22 +181,35 @@ export default function GameViewport({ room, userId, onTaskTrigger }: GameViewpo
                {/* Visor Glint */}
                <Rect width={8} height={4} fill="#fff" x={-2} y={-35} cornerRadius={2} opacity={0.5} />
                
+               {/* Health Bar */}
+               <Rect 
+                 width={44} 
+                 height={6} 
+                 fill="#1e293b" 
+                 x={-22} 
+                 y={-60} 
+                 cornerRadius={3}
+               />
+               <Rect 
+                 width={(p.health / 100) * 44} 
+                 height={6} 
+                 fill={p.health > 50 ? "#22c55e" : p.health > 25 ? "#f59e0b" : "#ef4444"} 
+                 x={-22} 
+                 y={-60} 
+                 cornerRadius={3}
+               />
+
                {/* Player Name */}
                <Text 
                 text={p.name} 
                 x={-50} 
-                y={-70} 
+                y={-80} 
                 width={100} 
                 align="center" 
                 fill={isMe ? "#fff" : "#ffffff80"} 
-                fontSize={14} 
+                fontSize={12} 
                 fontStyle="bold" 
                />
-
-               {/* Role Indicator (only for self or among impostors) */}
-               {((isMe && p.role === 'impostor') || (me.role === 'impostor' && p.role === 'impostor')) && (
-                 <Text text="منتـحل" x={-50} y={-85} width={100} align="center" fill="#ef4444" fontSize={11} fontStyle="bold" />
-               )}
             </Group>
           );
         })}
