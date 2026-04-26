@@ -1,0 +1,6 @@
+{
+  "name": "Among Us - بيننا",
+  "description": "لعبة استنتاج اجتماعي متعددة اللاعبين مستوحاة من Among Us، حيث يجب على الطاقم إكمال المهام وكشف المنتحل.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["real-time-multiplayer", "social-deduction"]
+}
